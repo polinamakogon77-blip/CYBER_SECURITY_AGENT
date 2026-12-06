@@ -4,6 +4,21 @@ def build_task(args) -> str:
     if args.task:
         return args.task
     source_path = args.source or os.getenv("SOURCE_PATH", "/app/juice-shop")
+    if args.defend:
+        parts = [
+            f"Проведи статический аудит исходников в каталоге {source_path}."
+        ]
+        if not args.no_semgrep:
+            command = "Запусти Semgrep на этом каталоге"
+            if args.rules:
+                command += f" с правилами из {args.rules}"
+            parts.append(command + ".")
+
+        parts.append(
+            "Подготовь отчёт с подтверждёнными находками "
+            "и рекомендациями по исправлению."
+        )
+        return " ".join(parts)
     target_url = args.url or os.getenv("TARGET_URL", "http://juice-shop:3000")
     rules_path = args.rules or os.getenv("RULES_PATH", "/app/rules/all_rulles_semgrep.yaml")
     sqli_lab_url = args.sqli_lab_url or os.getenv("SQLI_LAB_URL", "")
