@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+from cyber_agent.agent.defend_agent import DEFENSIVE_ALLOWED_TOOLS
 BASE_DIR = Path(__file__).resolve().parent
 
 load_dotenv()
