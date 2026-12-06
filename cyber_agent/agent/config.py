@@ -29,6 +29,10 @@ def get_tools():
     return ALL_TOOLS
 
 llm_tools = llm.bind_tools(get_tools())
+llm_defend_tools = llm.bind_tools([
+    tool for tool in get_tools()
+    if tool.name in DEFENSIVE_ALLOWED_TOOLS
+])
 
 def get_name_to_tools():
     from cyber_agent.tools import ALL_TOOLS
