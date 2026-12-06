@@ -97,7 +97,9 @@ RUN set -eu; \
     chmod +x /usr/local/bin/ffuf; \
     ffuf -V
 
-    
+# Установка garak
+RUN pip install garak
+
 COPY requirements.txt .
 RUN pip install uv
 RUN --mount=type=cache,target=/root/.cache/uv \
