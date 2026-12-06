@@ -38,6 +38,7 @@ RUN apt-get update && \
         unzip \
         wget \
         gnupg \
+        nmap \
     && rm -rf /var/lib/apt/lists/*
 
 RUN install -m 0755 -d /etc/apt/keyrings && \

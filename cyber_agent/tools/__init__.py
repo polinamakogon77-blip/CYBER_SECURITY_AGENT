@@ -38,6 +38,7 @@ from .run_ffuf import test_ffuf
 from .run_trivy import run_trivy_scan
 from .run_trivy_config import run_trivy_config
 from .run_bandit import run_bandit
+from .run_nmap import run_nmap_scan
 
 
 ALL_TOOLS = [
@@ -80,7 +81,8 @@ ALL_TOOLS = [
     encode_decode,
     check_weak_crypto,
     analyze_certificate,
-    run_trivy_config
+    run_trivy_config,
+    run_nmap_scan
 ]
 
 __all__ = [
