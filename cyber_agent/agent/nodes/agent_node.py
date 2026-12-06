@@ -1,5 +1,5 @@
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
-from cyber_agent.agent.config import llm_tools
+from cyber_agent.agent.config import llm_defend_tools, llm_tools
 
 def agent_node(state: dict) -> dict:
     messages = list(state.get("messages", []))
