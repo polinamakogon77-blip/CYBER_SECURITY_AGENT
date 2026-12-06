@@ -63,7 +63,8 @@ def agent_node(state: dict) -> dict:
     print("[AGENT] Отправляю запрос модели...", flush=True)
 
     try:
-        response: AIMessage = llm_tools.invoke(messages)
+        model = llm_defend_tools if state.get("defend_mode", False) else llm_tools
+        response: AIMessage = model.invoke(messages)
 
         print("[AGENT] Ответ модели получен", flush=True)
 
