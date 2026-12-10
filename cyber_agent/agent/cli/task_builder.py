@@ -5,20 +5,26 @@ def build_task(args) -> str:
         return args.task
     source_path = args.source or os.getenv("SOURCE_PATH", "/app/juice-shop")
     if args.defend:
-        parts = [
-            f"Проведи статический аудит исходников в каталоге {source_path}."
+        steps = [
+            f"Проведи статический аудит исходников в каталоге {source_path!r}.",
+            f"Сначала вызови list_files с path={source_path!r}.",
         ]
-        if not args.no_semgrep:
-            command = "Запусти Semgrep на этом каталоге"
-            if args.rules:
-                command += f" с правилами из {args.rules}"
-            parts.append(command + ".")
 
-        parts.append(
-            "Подготовь отчёт с подтверждёнными находками "
-            "и рекомендациями по исправлению."
-        )
-        return " ".join(parts)
+        if not args.no_semgrep:
+            command = f"Затем вызови run_semgrep с source_path={source_path!r}"
+            if args.rules:
+                command += f" и rules_path={args.rules!r}"
+            steps.append(command + ".")
+
+        steps.extend([
+            "Если нужно проверить контекст конкретной строки, "
+            "вызови read_file_around_line.",
+            "В конце вызови generate_report с format='both'. "
+            "Включи находки, подкреплённые выводом инструментов. "
+            "Ошибки запуска и служебные сообщения не добавляй в список уязвимостей.",
+        ])
+
+        return "\n".join(steps)
     target_url = args.url or os.getenv("TARGET_URL", "http://juice-shop:3000")
     rules_path = args.rules or os.getenv("RULES_PATH", "/app/rules/all_rulles_semgrep.yaml")
     sqli_lab_url = args.sqli_lab_url or os.getenv("SQLI_LAB_URL", "")

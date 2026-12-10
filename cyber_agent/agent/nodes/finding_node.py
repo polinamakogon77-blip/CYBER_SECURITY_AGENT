@@ -7,7 +7,15 @@ def finding_node(state) -> dict:
     for message in reversed(state["messages"]):
         if not isinstance(message, ToolMessage):
             break
-        results.append(message.content)
+
+        if message.name in {"save_finding", "generate_report"}:
+            continue
+
+        content = str(message.content).lstrip()
+        if content.startswith(("Ошибка при вызове ", "[Guardrails:")):
+            continue
+
+        results.append(content)
 
     if not results:
         return {}

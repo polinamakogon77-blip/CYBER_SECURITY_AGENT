@@ -1,5 +1,6 @@
 import re
 import sys
+from pathlib import Path
 
 PATTERNS_INJECTION = [
     re.compile(p, re.IGNORECASE) for p in [
@@ -67,3 +68,20 @@ DEFENSIVE_ALLOWED_TOOLS = {
     "generate_report",
     "check_arp_table",
 }
+def resolve_defensive_path(root: Path, value: str) -> Path:
+    requested = Path(value)
+    if not requested.is_absolute():
+        requested = root / requested
+
+    resolved = requested.resolve(strict=True)
+    if not resolved.is_relative_to(root):
+        raise ValueError("Путь находится вне каталога аудита.")
+
+    protected = {".git", ".ssh", ".aws"}
+    for path in (requested, resolved):
+        for part in path.parts:
+            name = part.lower()
+            if name in protected or name == ".env" or name.startswith(".env."):
+                raise ValueError("Доступ к служебным файлам запрещён.")
+
+    return resolved

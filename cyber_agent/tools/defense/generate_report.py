@@ -77,6 +77,11 @@ def generate_report(
         title = f.get('title', 'Без названия')
         severity = f.get('severity', 'N/A')
         category = f.get('category', 'N/A')
+        status = f.get("status") or "не указан"
+        status_label = {
+            "confirmed": "подтверждено",
+            "requires_verification": "требует проверки",
+        }.get(status, status)
         evidence = f.get('evidence', 'Нет доказательств')
         recommendation = f.get('recommendation', 'Нет рекомендаций')
         
@@ -84,6 +89,7 @@ def generate_report(
             f"## {i}. {title}",
             f"- **Критичность:** {severity}",
             f"- **Категория:** {category}",
+            f"- **Статус:** {status_label}",
             f"- **Доказательства:**\n  ```\n  {evidence}\n  ```",
             f"- **Рекомендация:** {recommendation}",
             "",

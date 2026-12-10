@@ -6,6 +6,7 @@ from cyber_agent.agent.config import get_name_to_tools
 from cyber_agent.agent.defend_agent import (
     replace_tool_output,
     DEFENSIVE_ALLOWED_TOOLS,
+    resolve_defensive_path,
 )
 
 
@@ -144,14 +145,27 @@ def tools_node(state) -> dict:
             # все находки из доступных источников.
             if name == "generate_report":
                 args = dict(args)
+                args["findings"] = collect_report_findings(state, args)
 
-                args["findings"] = collect_report_findings(
-                    state, args
-                )
+                run_dir = state.get("run_dir")
+                if run_dir:
+                    args["output_path"] = str(Path(run_dir) / "report")
+
 
             # 3. Выполняем инструмент.
             try:
                 if tool:
+                    if defend:
+                        args = dict(args)
+
+                        if name in {"list_files", "read_file", "read_file_around_line"}:
+                            args["path"] = str(resolve_defensive_path(
+                                Path(state["audit_root"]), args["path"]
+                            ))
+
+                        elif name == "run_semgrep":
+                            args["source_path"] = state["audit_root"]
+                            args["rules_path"] = state.get("defend_rules", "")
                     result = tool.invoke(args)
                 else:
                     result = (
@@ -178,6 +192,7 @@ def tools_node(state) -> dict:
             ToolMessage(
                 content=text,
                 tool_call_id=call_id,
+                name=name,  #сохраняем имя инструмента
             )
         )
 

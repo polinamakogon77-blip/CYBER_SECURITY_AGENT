@@ -13,6 +13,9 @@ class AgentState(TypedDict, total=False):
     tools_call_count: int
     findings: list[dict]
     defend_mode: bool
+    audit_root: str
+    run_dir: str
+    defend_rules: str
     system_prompt: str
     goal: str
     input_tokens: int

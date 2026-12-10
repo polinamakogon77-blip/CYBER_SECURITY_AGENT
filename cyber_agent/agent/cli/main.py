@@ -16,6 +16,15 @@ def main() -> None:
     agent.get_graph().print_ascii()
     parser = build_parser()
     args = parser.parse_args()
+    audit_root = None
+    if args.defend:
+        source = args.source or os.getenv("SOURCE_PATH", "/app/juice-shop")
+        audit_root = Path(source).expanduser().resolve()
+
+        if not audit_root.is_dir():
+            parser.error(f"Каталог аудита не найден: {audit_root}")
+
+        args.source = str(audit_root)
     prompts = load_prompts()
     system_prompt = prompts["defend"] if args.defend else prompts["system"]
     task = build_task(args)
@@ -49,6 +58,10 @@ def main() -> None:
     initial_state = {
         "messages": [HumanMessage(content=task)],
         "defend_mode": args.defend,
+        "audit_root": str(audit_root) if audit_root else "",
+        "run_dir": str(run_dir.resolve()),
+        "defend_rules": str(Path(args.rules).expanduser().resolve())
+        if args.defend and args.rules else "",
         "revision_count": 0,
         "tools_call_count": 0,
         "final_res": "",
@@ -72,9 +85,7 @@ def main() -> None:
     except GraphRecursionError:
         print("\n[WARNING] Превышен лимит итераций (recursion_limit). Агент зациклился или не смог завершить задачу вовремя.")
         report = "Ошибка: Превышен лимит шагов выполнения. Агент не смог завершить анализ в заданное время. Проверьте логи или упростите задачу."
-    reports_dir = Path("reports")
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    report_path = reports_dir / "report.md"
+    report_path = run_dir / "report.md"
     report_path.write_text(report, encoding="utf-8")
     print(f"\n✅ ОТЧЁТ СОХРАНЕН: {report_path.resolve()}")
 
